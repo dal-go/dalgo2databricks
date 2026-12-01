@@ -141,7 +141,7 @@ func (c *Client) DescribeCollection(ctx context.Context, ref *dal.CollectionRef)
 	res, err := c.execute(o, p)
 	if err != nil {
 		// Fallback for legacy metastore
-		fbTarget := tableName
+		var fbTarget string
 		if schema != "" {
 			fbTarget = quoteIdent(schema) + "." + quoteIdent(tableName)
 		} else {

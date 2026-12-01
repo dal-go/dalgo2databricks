@@ -79,7 +79,7 @@ func TestDAL_RecordsReader(t *testing.T) {
 	reader, err := db.ExecuteQueryToRecordsReader(ctx, q)
 	require.NoError(t, err)
 	require.NotNil(t, reader)
-	defer reader.Close()
+	defer func() { assert.NoError(t, reader.Close()) }()
 
 	rec, err := reader.Next()
 	require.NoError(t, err)
@@ -109,7 +109,7 @@ func TestDAL_RecordsetReader(t *testing.T) {
 	rsReader, err := db.ExecuteQueryToRecordsetReader(ctx, q)
 	require.NoError(t, err)
 	require.NotNil(t, rsReader)
-	defer rsReader.Close()
+	defer func() { assert.NoError(t, rsReader.Close()) }()
 
 	assert.NotEmpty(t, rsReader.Recordset().Columns())
 

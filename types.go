@@ -67,15 +67,15 @@ type Options struct {
 	Transport *http.Transport
 	Timeout   time.Duration
 
-	MaxConcurrent   int
-	MaxKeys         int
-	MaxRows         int
-	MaxRequestBytes int
+	MaxConcurrent    int
+	MaxKeys          int
+	MaxRows          int
+	MaxRequestBytes  int
 	MaxResponseBytes int
-	MaxPageBytes    int
-	MaxRequests     int
-	MaxColumns      int
-	MaxPolls        int
+	MaxPageBytes     int
+	MaxRequests      int
+	MaxColumns       int
+	MaxPolls         int
 
 	PollInterval     time.Duration
 	ImmediatePolling bool
@@ -135,19 +135,6 @@ func copyColumns(columns []Column) []Column {
 	return out
 }
 
-func copyRow(row Row) Row {
-	out := make(Row, len(row))
-	for k, p := range row {
-		if p == nil {
-			out[k] = nil
-		} else {
-			v := *p
-			out[k] = &v
-		}
-	}
-	return out
-}
-
 // Databricks Statement Execution API JSON structures
 type statementParameter struct {
 	Name  string `json:"name"`
@@ -156,15 +143,15 @@ type statementParameter struct {
 }
 
 type statementRequest struct {
-	Statement      string               `json:"statement"`
-	WarehouseID    string               `json:"warehouse_id"`
-	Catalog        string               `json:"catalog,omitempty"`
-	Schema         string               `json:"schema,omitempty"`
-	Parameters     []statementParameter `json:"parameters,omitempty"`
-	Disposition    string               `json:"disposition"`
-	Format         string               `json:"format"`
-	WaitTimeout    string               `json:"wait_timeout,omitempty"`
-	OnWaitTimeout  string               `json:"on_wait_timeout,omitempty"`
+	Statement     string               `json:"statement"`
+	WarehouseID   string               `json:"warehouse_id"`
+	Catalog       string               `json:"catalog,omitempty"`
+	Schema        string               `json:"schema,omitempty"`
+	Parameters    []statementParameter `json:"parameters,omitempty"`
+	Disposition   string               `json:"disposition"`
+	Format        string               `json:"format"`
+	WaitTimeout   string               `json:"wait_timeout,omitempty"`
+	OnWaitTimeout string               `json:"on_wait_timeout,omitempty"`
 }
 
 type statementError struct {
@@ -190,20 +177,20 @@ type manifestSchema struct {
 }
 
 type statementManifest struct {
-	Format        string         `json:"format"`
-	Schema        manifestSchema `json:"schema"`
-	TotalRowCount int64          `json:"total_row_count"`
-	TotalByteCount int64         `json:"total_byte_count"`
-	Truncated     bool           `json:"truncated"`
+	Format         string         `json:"format"`
+	Schema         manifestSchema `json:"schema"`
+	TotalRowCount  int64          `json:"total_row_count"`
+	TotalByteCount int64          `json:"total_byte_count"`
+	Truncated      bool           `json:"truncated"`
 }
 
 type statementResult struct {
-	ChunkIndex            int         `json:"chunk_index"`
-	RowCount              int         `json:"row_count"`
-	DataArray             [][]any     `json:"data_array"`
-	NextChunkIndex        *int        `json:"next_chunk_index,omitempty"`
-	NextChunkInternalLink string      `json:"next_chunk_internal_link,omitempty"`
-	ExternalLinks         []any       `json:"external_links,omitempty"`
+	ChunkIndex            int     `json:"chunk_index"`
+	RowCount              int     `json:"row_count"`
+	DataArray             [][]any `json:"data_array"`
+	NextChunkIndex        *int    `json:"next_chunk_index,omitempty"`
+	NextChunkInternalLink string  `json:"next_chunk_internal_link,omitempty"`
+	ExternalLinks         []any   `json:"external_links,omitempty"`
 }
 
 type statementResponse struct {

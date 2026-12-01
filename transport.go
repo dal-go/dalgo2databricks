@@ -3,7 +3,8 @@ package dalgo2databricks
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"net/http"
@@ -28,7 +29,7 @@ func (c *Client) execute(o *operation, p plan) (*Result, error) {
 		OnWaitTimeout: "CONTINUE",
 	}
 
-	bodyBytes, err := json.Marshal(reqBody)
+	bodyBytes, err := json.Marshal(reqBody, jsonv1.DefaultOptionsV1())
 	if err != nil {
 		return nil, failure("input")
 	}
@@ -43,7 +44,7 @@ func (c *Client) execute(o *operation, p plan) (*Result, error) {
 	}
 
 	var stmtResp statementResponse
-	if err := json.Unmarshal(respData, &stmtResp); err != nil {
+	if err := json.Unmarshal(respData, &stmtResp, jsonv1.DefaultOptionsV1()); err != nil {
 		return nil, failure("format")
 	}
 
@@ -76,7 +77,7 @@ func (c *Client) execute(o *operation, p plan) (*Result, error) {
 			return nil, err
 		}
 
-		if err := json.Unmarshal(pollData, &stmtResp); err != nil {
+		if err := json.Unmarshal(pollData, &stmtResp, jsonv1.DefaultOptionsV1()); err != nil {
 			c.cancelStatement(context.Background(), cred, stmtResp.StatementID)
 			return nil, failure("format")
 		}
@@ -140,7 +141,7 @@ func (c *Client) parseResult(o *operation, cred Credential, stmtResp *statementR
 			}
 
 			var chunkResult statementResult
-			if err := json.Unmarshal(chunkData, &chunkResult); err != nil {
+			if err := json.Unmarshal(chunkData, &chunkResult, jsonv1.DefaultOptionsV1()); err != nil {
 				return nil, failure("format")
 			}
 
@@ -199,7 +200,8 @@ func (c *Client) postJSON(o *operation, cred Credential, targetURL string, body 
 			}
 			return nil, failure("network")
 		}
-		defer resp.Body.Close()
+		// Closing a consumed response is cleanup; retain read/HTTP error precedence.
+		defer func() { _ = resp.Body.Close() }()
 
 		respBytes, err := io.ReadAll(io.LimitReader(resp.Body, int64(c.options.MaxResponseBytes+1024)))
 		if err != nil {
@@ -239,7 +241,8 @@ func (c *Client) getJSON(o *operation, cred Credential, targetURL string) ([]byt
 			}
 			return nil, failure("network")
 		}
-		defer resp.Body.Close()
+		// Closing a consumed response is cleanup; retain read/HTTP error precedence.
+		defer func() { _ = resp.Body.Close() }()
 
 		respBytes, err := io.ReadAll(io.LimitReader(resp.Body, int64(c.options.MaxResponseBytes+1024)))
 		if err != nil {
