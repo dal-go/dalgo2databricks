@@ -240,7 +240,7 @@ func (c *Client) compile(o *operation, query dal.Query, forRecords bool) (plan, 
 		return plan{}, err
 	}
 	if limit > 0 {
-		sb.WriteString(fmt.Sprintf(" LIMIT %d", limit))
+		fmt.Fprintf(&sb, " LIMIT %d", limit)
 	}
 
 	offset, err := observe(o, q.Offset)
@@ -248,7 +248,7 @@ func (c *Client) compile(o *operation, query dal.Query, forRecords bool) (plan, 
 		return plan{}, err
 	}
 	if offset > 0 {
-		sb.WriteString(fmt.Sprintf(" OFFSET %d", offset))
+		fmt.Fprintf(&sb, " OFFSET %d", offset)
 	}
 
 	return plan{

@@ -200,7 +200,8 @@ func (c *Client) postJSON(o *operation, cred Credential, targetURL string, body 
 			}
 			return nil, failure("network")
 		}
-		defer resp.Body.Close()
+		// Closing a consumed response is cleanup; retain read/HTTP error precedence.
+		defer func() { _ = resp.Body.Close() }()
 
 		respBytes, err := io.ReadAll(io.LimitReader(resp.Body, int64(c.options.MaxResponseBytes+1024)))
 		if err != nil {
@@ -240,7 +241,8 @@ func (c *Client) getJSON(o *operation, cred Credential, targetURL string) ([]byt
 			}
 			return nil, failure("network")
 		}
-		defer resp.Body.Close()
+		// Closing a consumed response is cleanup; retain read/HTTP error precedence.
+		defer func() { _ = resp.Body.Close() }()
 
 		respBytes, err := io.ReadAll(io.LimitReader(resp.Body, int64(c.options.MaxResponseBytes+1024)))
 		if err != nil {

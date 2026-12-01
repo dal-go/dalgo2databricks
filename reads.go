@@ -112,7 +112,7 @@ func mapTarget(target any, row Row) error {
 		return nil
 	}
 	val := reflect.ValueOf(target)
-	if val.Kind() != reflect.Ptr {
+	if val.Kind() != reflect.Pointer {
 		return failure("target")
 	}
 	val = val.Elem()
