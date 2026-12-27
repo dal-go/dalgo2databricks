@@ -1,0 +1,16 @@
+name: Go coverage
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    uses: sneat-co/cicd/.github/workflows/go-ci.yml@bcc62cde756941697ff5154f5dd9bc908ce6a718
+    with:
+      working-directory: .
+      minimum-coverage: '787/1058'
